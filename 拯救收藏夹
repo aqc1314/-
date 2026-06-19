@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🎡 收藏家 · 转盘启动</title>
+    <style>
+        /* ===== 全局样式 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --primary: #6C5CE7;
+            --primary-light: #a29bfe;
+            --primary-dark: #4834d4;
+            --secondary: #00B894;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --shadow: 0 4px 16px rgba(108, 92, 231, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --nav-height: 64px;
+            --header-height: 56px;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-header {
+            height: var(--header-height);
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .app-header .logo {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .app-header .logo span {
+            background: var(--primary);
+            color: #fff;
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+        .app-header .stats {
+            font-size: 13px;
+            color: var(--text-light);
+            background: var(--bg);
+            padding: 4px 14px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .app-header .stats .num {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .header-actions button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .header-actions button:hover {
+            background: var(--bg);
+        }
+
+        .main-content {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+        .page {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+            padding: 16px 18px 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .page.active {
+            display: block;
+        }
+
+        .bottom-nav {
+            height: var(--nav-height);
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-shrink: 0;
+            padding-bottom: var(--safe-bottom);
+            z-index: 10;
+        }
+        .bottom-nav .tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 11px;
+            color: var(--text-light);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 8px;
+            transition: color 0.2s;
+            min-width: 56px;
+            flex: 1;
+            max-width: 80px;
+        }
+        .bottom-nav .tab .icon {
+            font-size: 22px;
+        }
+        .bottom-nav .tab.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* 卡片 */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            margin-bottom: 14px;
+            transition: transform 0.15s;
+        }
+        .card:active {
+            transform: scale(0.98);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-meta {
+            font-size: 12px;
+            color: var(--text-light);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 4px;
+        }
+        .card-meta .tag {
+            background: var(--primary-light);
+            color: #fff;
+            padding: 1px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .card-preview {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+        .card-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .card-actions .act-btn {
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.2s;
+        }
+        .card-actions .act-btn.primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .card-actions .act-btn.primary:active {
+            background: var(--primary-dark);
+        }
+        .card-actions .act-btn.danger {
+            background: #ffeaa7;
+            color: #b7950b;
+        }
+
+        /* 收藏页顶部创建分类 */
+        .create-cat-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .create-cat-bar input {
+            flex: 1;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            outline: none;
+            background: var(--card);
+            transition: border 0.2s;
+        }
+        .create-cat-bar input:focus {
+            border-color: var(--primary);
+        }
+        .create-cat-bar button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 20px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        .create-cat-bar button:active {
+            background: var(--primary-dark);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar input {
+            flex: 1;
+            min-width: 100px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            outline: none;
+            background: var(--card);
+        }
+        .filter-bar input:focus {
+            border-color: var(--primary);
+        }
+        .filter-bar select {
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            background: var(--card);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        .empty-state .big-icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+
+        /* 转盘 */
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0 6px;
+        }
+        .wheel-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+        }
+        .wheel-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            border-radius: 50%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+            touch-action: none;
+        }
+        .wheel-center-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 4px solid var(--card);
+            background: var(--primary);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4);
+            transition: transform 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            touch-action: none;
+        }
+        .wheel-center-btn:active {
+            transform: translate(-50%, -50%) scale(0.92);
+        }
+        .wheel-center-btn:disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .wheel-info {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-light);
+            min-height: 28px;
+            cursor: default;
+        }
+        .wheel-info strong {
+            color: var(--primary);
+        }
+
+        /* 添加页 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+            background: var(--card);
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+        }
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .form-group .hint {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--primary);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit:active {
+            background: var(--primary-dark);
+        }
+        .auto-fill-btn {
+            background: var(--secondary);
+            color: #fff;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.2s;
+        }
+        .auto-fill-btn:active {
+            background: #00a381;
+        }
+
+        /* 分类页 */
+        .category-list .cat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .category-list .cat-item:last-child {
+            border-bottom: none;
+        }
+        .category-list .cat-item .cat-name {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .category-list .cat-item .cat-count {
+            font-size: 13px;
+            color: var(--text-light);
+            background: var(--bg);
+            padding: 2px 12px;
+            border-radius: 12px;
+        }
+        .category-list .cat-item .cat-del {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 6px;
+        }
+        .io-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .io-group button {
+            flex: 1;
+            min-width: 80px;
+            padding: 8px 0;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--card);
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .io-group button:active {
+            background: var(--bg);
+        }
+        .io-group button.primary-outline {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            animation: fadeIn 0.25s ease;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-box {
+            background: var(--card);
+            border-radius: var(--radius) var(--radius) 0 0;
+            width: 100%;
+            max-width: 500px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 20px 22px 30px;
+            animation: slideUp 0.3s ease;
+            -webkit-overflow-scrolling: touch;
+        }
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+            padding-right: 8px;
+        }
+        .modal-box .modal-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            flex: 1;
+            margin-right: 12px;
+        }
+        .modal-box .modal-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+        .modal-box .modal-body .content-text {
+            background: var(--bg);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            margin: 10px 0 16px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+        .modal-box .modal-body .action-section {
+            margin-top: 14px;
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+        }
+        .modal-box .modal-body .action-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .action-list {
+            list-style: none;
+            padding: 0;
+        }
+        .action-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f2f6;
+            font-size: 14px;
+        }
+        .action-list li:last-child {
+            border-bottom: none;
+        }
+        .action-list li .done-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+            font-size: 12px;
+            color: transparent;
+        }
+        .action-list li .done-check.done {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: #fff;
+        }
+        .action-list li .action-text {
+            flex: 1;
+            word-break: break-word;
+        }
+        .action-list li .action-text.done-text {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+        .action-list li .action-del {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .add-action-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .add-action-form input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            outline: none;
+        }
+        .add-action-form input:focus {
+            border-color: var(--primary);
+        }
+        .add-action-form button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 20px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.78);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            max-width: 85%;
+            text-align: center;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0.5;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .hidden {
+            display: none !important;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        @media (min-width: 500px) {
+            .page {
+                padding: 20px 28px 24px;
+            }
+            .modal-box {
+                border-radius: var(--radius);
+                margin: 20px;
+                max-height: 85vh;
+            }
+        }
+        @media (max-width: 400px) {
+            .bottom-nav .tab {
+                font-size: 10px;
+                min-width: 44px;
+            }
+            .bottom-nav .tab .icon {
+                font-size: 19px;
+            }
+            .wheel-center-btn {
+                width: 52px;
+                height: 52px;
+                font-size: 13px;
+            }
+        }
+        .page::-webkit-scrollbar,
+        .modal-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .page::-webkit-scrollbar-thumb,
+        .modal-box::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="toast"></div>
+
+    <header class="app-header">
+        <div class="logo">🎡 收藏家 <span>转盘版</span></div>
+        <div class="stats">📖 <span class="num" id="totalCount">0</span></div>
+        <div class="header-actions">
+            <button id="exportBtn" title="导出数据">💾</button>
+            <button id="importBtn" title="导入数据">📂</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none" />
+        </div>
+    </header>
+
+    <div class="main-content">
+
+        <!-- 收藏页 -->
+        <div class="page" id="page-collection">
+            <!-- 新建收藏夹（分类） -->
+            <div class="create-cat-bar">
+                <input type="text" id="newCategoryInput" placeholder="📂 新建收藏夹名称..." />
+                <button id="createCategoryBtn">➕ 创建</button>
+            </div>
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="🔍 搜索笔记..." />
+                <select id="categoryFilter">
+                    <option value="all">📂 全部分类</option>
+                </select>
+            </div>
+            <div id="collectionList">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </div>
+
+        <!-- 转盘页 -->
+        <div class="page active" id="page-wheel">
+            <div class="wheel-container">
+                <div class="wheel-wrapper">
+                    <canvas id="wheelCanvas" width="600" height="600"></canvas>
+                    <button class="wheel-center-btn" id="spinBtn">🎯 抽</button>
+                </div>
+                <div class="wheel-info" id="wheelInfo">💡 点击「抽」随机选一篇收藏</div>
+            </div>
+        </div>
+
+        <!-- 添加页 -->
+        <div class="page" id="page-add">
+            <form id="addForm" autocomplete="off">
+                <div class="form-group">
+                    <label>🔗 链接（粘贴后自动填充）</label>
+                    <input type="url" id="inputSource" placeholder="https://www.xiaohongshu.com/..." />
+                    <button type="button" class="auto-fill-btn" id="autoFillBtn">✨ 自动填充（平台/标题建议）</button>
+                    <div class="hint">点击自动填充会尝试提取平台和标题建议，标题仍需手动确认</div>
+                </div>
+                <div class="form-group">
+                    <label>📌 标题 *</label>
+                    <input type="text" id="inputTitle" placeholder="给这篇笔记起个名字..." required />
+                </div>
+                <div class="form-group">
+                    <label>📝 内容 *</label>
+                    <textarea id="inputContent" placeholder="粘贴笔记正文或你的感想..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>🏷️ 分类</label>
+                    <select id="inputCategory">
+                        <option value="">+ 选择或创建</option>
+                    </select>
+                    <div class="hint">也可在下拉中选择已有分类</div>
+                </div>
+                <div class="form-group">
+                    <label>📱 平台</label>
+                    <select id="inputPlatform">
+                        <option value="小红书">小红书</option>
+                        <option value="微博">微博</option>
+                        <option value="知乎">知乎</option>
+                        <option value="微信公众号">微信公众号</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">✨ 存入收藏</button>
+            </form>
+        </div>
+
+        <!-- 分类管理页 -->
+        <div class="page" id="page-categories">
+            <div class="flex-between mb-8">
+                <h3 style="font-size:16px;">📂 所有分类</h3>
+                <span style="font-size:13px;color:var(--text-light);" id="categoryCount">共 0 个</span>
+            </div>
+            <div class="category-list" id="categoryList">
+                <!-- 由 JS 渲染 -->
+            </div>
+            <div class="io-group">
+                <button class="primary-outline" id="exportDataBtn">💾 导出全部数据</button>
+                <button class="primary-outline" id="importDataBtn">📂 导入数据</button>
+            </div>
+            <p style="font-size:12px;color:var(--text-light);margin-top:12px;text-align:center;">
+                数据保存在浏览器本地，建议定期导出备份
+            </p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="tab" data-page="page-collection">
+            <span class="icon">📚</span>
+            <span>收藏</span>
+        </button>
+        <button class="tab active" data-page="page-wheel">
+            <span class="icon">🎡</span>
+            <span>转盘</span>
+        </button>
+        <button class="tab" data-page="page-add">
+            <span class="icon">➕</span>
+            <span>添加</span>
+        </button>
+        <button class="tab" data-page="page-categories">
+            <span class="icon">📊</span>
+            <span>分类</span>
+        </button>
+    </nav>
+
+    <!-- 详情弹窗 -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="detailTitle">笔记标题</h2>
+                <button class="close-btn" id="detailClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="flex-between" style="margin-bottom:6px;font-size:13px;color:var(--text-light);">
+                    <span id="detailMeta">🏷️ 分类 · 📱 平台</span>
+                    <span id="detailDate">📅 刚刚</span>
+                </div>
+                <div class="content-text" id="detailContent">内容加载中...</div>
+                <div class="action-section">
+                    <h4>🎯 微小动作</h4>
+                    <ul class="action-list" id="detailActionList"></ul>
+                    <div class="add-action-form">
+                        <input type="text" id="actionInput" placeholder="写一个微小动作..." />
+                        <button id="actionAddBtn">添加</button>
+                    </div>
+                </div>
+                <div style="margin-top:16px;display:flex;gap:8px;">
+                    <button class="act-btn primary" id="detailMarkRead" style="flex:1;padding:10px;border:none;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;">✅ 标记已读</button>
+                    <button class="act-btn danger" id="detailDelete" style="flex:1;padding:10px;border:none;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;background:#ffeaa7;color:#b7950b;">🗑️ 删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        // DATA LAYER
+        // ================================================================
+        const STORAGE_KEY = 'collector_data_v2';
+
+        function getDefaultData() {
+            return { notes: [], categories: [] };
+        }
+
+        let data = loadData();
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed.notes) parsed.notes = [];
+                    if (!parsed.categories) parsed.categories = [];
+                    parsed.notes.forEach(n => {
+                        if (!n.actions) n.actions = [];
+                        if (!n.status) n.status = 'unread';
+                    });
+                    return parsed;
+                }
+            } catch (e) { console.warn(e); }
+            return getDefaultData();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) { console.warn(e); }
+            updateAllUI();
+        }
+
+        function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+        function formatDate(ts) {
+            const d = new Date(ts);
+            return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2,
+                    '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+
+        function getCategoryCounts() {
+            const map = {};
+            data.notes.forEach(n => {
+                const c = n.category || '未分类';
+                map[c] = (map[c] || 0) + 1;
+            });
+            return map;
+        }
+
+        function getAllCategories() {
+            const set = new Set();
+            data.notes.forEach(n => { if (n.category) set.add(n.category); });
+            data.categories.forEach(c => set.add(c));
+            return Array.from(set).sort();
+        }
+
+        function updateCategoriesList() {
+            const cats = getAllCategories();
+            data.categories = cats;
+        }
+
+        // ---- CRUD ----
+        function addNote(title, content, category, source, platform) {
+            const note = {
+                id: genId(),
+                title: title.trim(),
+                content: content.trim(),
+                category: category.trim() || '未分类',
+                source: source.trim() || '',
+                platform: platform || '其他',
+                createdAt: Date.now(),
+                status: 'unread',
+                actions: []
+            };
+            data.notes.unshift(note);
+            updateCategoriesList();
+            saveData();
+            return note;
+        }
+
+        function deleteNote(id) {
+            data.notes = data.notes.filter(n => n.id !== id);
+            updateCategoriesList();
+            saveData();
+        }
+
+        function getNote(id) {
+            return data.notes.find(n => n.id === id);
+        }
+
+        function updateNoteStatus(id, status) {
+            const n = getNote(id);
+            if (n) { n.status = status;
+                saveData(); }
+        }
+
+        function addAction(noteId, text) {
+            const n = getNote(noteId);
+            if (!n) return;
+            n.actions.push({ id: genId(), text: text.trim(), done: false });
+            saveData();
+        }
+
+        function toggleAction(noteId, actionId) {
+            const n = getNote(noteId);
+            if (!n) return;
+            const act = n.actions.find(a => a.id === actionId);
+            if (act) { act.done = !act.done;
+                saveData(); }
+        }
+
+        function deleteAction(noteId, actionId) {
+            const n = getNote(noteId);
+            if (!n) return;
+            n.actions = n.actions.filter(a => a.id !== actionId);
+            saveData();
+        }
+
+        // ---- 创建分类 ----
+        function createCategory(name) {
+            name = name.trim();
+            if (!name) { showToast('请输入分类名称'); return false; }
+            const cats = getAllCategories();
+            if (cats.includes(name)) { showToast('分类已存在'); return false; }
+            data.categories.push(name);
+            updateCategoriesList();
+            saveData();
+            showToast('✅ 分类已创建');
+            return true;
+        }
+
+        // ================================================================
+        // UI RENDER
+        // ================================================================
+        let currentDetailNoteId = null;
+
+        function updateAllUI() {
+            renderCollection();
+            renderCategories();
+            renderWheel();
+            updateStats();
+            updateCategoryFilter();
+            updateCategorySelect();
+            updateSpinButtonState();
+        }
+
+        function updateStats() {
+            document.getElementById('totalCount').textContent = data.notes.length;
+        }
+
+        function updateCategoryFilter() {
+            const sel = document.getElementById('categoryFilter');
+            const current = sel.value;
+            const cats = getAllCategories();
+            sel.innerHTML = '<option value="all">📂 全部分类</option>' +
+                cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (cats.includes(current)) sel.value = current;
+            else sel.value = 'all';
+        }
+
+        function updateCategorySelect() {
+            const sel = document.getElementById('inputCategory');
+            const current = sel.value;
+            const cats = getAllCategories();
+            sel.innerHTML = '<option value="">+ 选择或创建</option>' +
+                cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (cats.includes(current)) sel.value = current;
+            else sel.value = '';
+        }
+
+        function renderCollection() {
+            const container = document.getElementById('collectionList');
+            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filterCat = document.getElementById('categoryFilter').value;
+
+            let list = data.notes;
+            if (filterCat !== 'all') {
+                list = list.filter(n => (n.category || '未分类') === filterCat);
+            }
+            if (search) {
+                list = list.filter(n =>
+                    n.title.toLowerCase().includes(search) ||
+                    n.content.toLowerCase().includes(search)
+                );
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="big-icon">📭</div>
+                        <p>还没有收藏笔记<br/>去「添加」页面存入你的第一篇吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(n => {
+                const actionsDone = n.actions ? n.actions.filter(a => a.done).length : 0;
+                const actionsTotal = n.actions ? n.actions.length : 0;
+                const statusEmoji = n.status === 'read' ? '📖' : '🆕';
+                return `
+                    <div class="card" data-id="${n.id}">
+                        <div class="card-title">${escapeHtml(n.title)}</div>
+                        <div class="card-meta">
+                            <span class="tag">${escapeHtml(n.category || '未分类')}</span>
+                            <span>${escapeHtml(n.platform || '其他')}</span>
+                            <span>${formatDate(n.createdAt)}</span>
+                            <span>${statusEmoji}</span>
+                            ${actionsTotal > 0 ? `<span>🎯 ${actionsDone}/${actionsTotal}</span>` : ''}
+                        </div>
+                        <div class="card-preview">${escapeHtml(n.content.slice(0, 100))}${n.content.length > 100 ? '...' : ''}</div>
+                        <div class="card-actions">
+                            <button class="act-btn primary" data-action="view" data-id="${n.id}">👀 查看</button>
+                            <button class="act-btn" data-action="wheel" data-id="${n.id}">🎡 转盘选中</button>
+                            <button class="act-btn danger" data-action="delete" data-id="${n.id}">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-action="view"]').forEach(btn => {
+                btn.addEventListener('click', () => openDetail(btn.dataset.id));
+            });
+            container.querySelectorAll('[data-action="wheel"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    switchPage('page-wheel');
+                    highlightNoteOnWheel(id);
+                });
+            });
+            container.querySelectorAll('[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (confirm('确定删除？')) deleteNote(btn.dataset.id);
+                });
+            });
+            container.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.card-actions')) return;
+                    openDetail(card.dataset.id);
+                });
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ---- 分类页 ----
+        function renderCategories() {
+            const container = document.getElementById('categoryList');
+            const counts = getCategoryCounts();
+            const cats = getAllCategories();
+            document.getElementById('categoryCount').textContent = `共 ${cats.length} 个`;
+
+            if (cats.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding:20px;"><p>还没有分类</p></div>`;
+                return;
+            }
+
+            container.innerHTML = cats.map(c => `
+                <div class="cat-item">
+                    <span class="cat-name">📂 ${escapeHtml(c)}</span>
+                    <span class="cat-count">${counts[c] || 0} 篇</span>
+                    <button class="cat-del" data-cat="${escapeHtml(c)}">✕</button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.cat-del').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cat = btn.dataset.cat;
+                    if (!confirm(`删除分类「${cat}」？笔记将变为「未分类」。`)) return;
+                    data.notes.forEach(n => { if (n.category === cat) n.category = '未分类'; });
+                    data.categories = data.categories.filter(c => c !== cat);
+                    updateCategoriesList();
+                    saveData();
+                });
+            });
+        }
+
+        // ---- 转盘 ----
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        let isSpinning = false;
+        let currentRotation = 0;
+        let animationId = null;
+
+        function getWheelNotes() {
+            return data.notes.length > 0 ? data.notes : [];
+        }
+
+        function renderWheel() {
+            const notes = getWheelNotes();
+            const count = notes.length;
+            if (count === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#dfe6e9';
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('📭 暂无收藏', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            const colors = [
+                '#6C5CE7', '#00B894', '#FDCB6E', '#E17055', '#0984E3',
+                '#00CEC9', '#FD79A8', '#A29BFE', '#55EFC4', '#FAB1A0',
+                '#81ECEC', '#F8A5C2', '#74B9FF', '#FFEAA7', '#DFE6E9',
+                '#C4E538', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4',
+                '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE'
+            ];
+
+            const angle = (2 * Math.PI) / count;
+            const radius = canvas.width / 2 - 8;
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < count; i++) {
+                const start = i * angle + currentRotation;
+                const end = start + angle;
+                const color = colors[i % colors.length];
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const mid = start + angle / 2;
+                const textRadius = radius * 0.65;
+                const x = cx + Math.cos(mid) * textRadius;
+                const y = cy + Math.sin(mid) * textRadius;
+                const title = notes[i].title || '无标题';
+                const displayText = title.length > 12 ? title.slice(0, 10) + '…' : title;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(mid + (mid > Math.PI / 2 ? Math.PI : 0));
+                ctx.fillStyle = '#fff';
+                ctx.font = count > 20 ? '11px sans-serif' : count > 12 ? '13px sans-serif' : '15px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 4;
+                ctx.fillText(displayText, 0, 0);
+                ctx.restore();
+            }
+
+            // 指针
+            const pointerAngle = -Math.PI / 2;
+            const ptrLen = 22;
+            const ptrX = cx + Math.cos(pointerAngle) * (radius + 2);
+            const ptrY = cy + Math.sin(pointerAngle) * (radius + 2);
+            ctx.beginPath();
+            ctx.moveTo(ptrX - 12, ptrY + 6);
+            ctx.lineTo(ptrX, ptrY - 10);
+            ctx.lineTo(ptrX + 12, ptrY + 6);
+            ctx.closePath();
+            ctx.fillStyle = '#e74c3c';
+            ctx.shadowColor = 'rgba(0,0,0,0.2)';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function spinWheel() {
+            const notes = getWheelNotes();
+            if (notes.length === 0) { showToast('📭 还没有收藏'); return; }
+            if (isSpinning) return;
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('wheelInfo').innerHTML = '🌀 转起来吧...';
+
+            const spins = 6 + Math.random() * 6;
+            const targetAngle = (2 * Math.PI) * spins + Math.random() * 2 * Math.PI;
+            const duration = 2800 + Math.random() * 1200;
+            const startRotation = currentRotation;
+            const startTime = performance.now();
+
+            function animate(time) {
+                const elapsed = time - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                currentRotation = startRotation + targetAngle * eased;
+                renderWheel();
+                if (progress < 1) {
+                    animationId = requestAnimationFrame(animate);
+                } else {
+                    currentRotation += targetAngle;
+                    isSpinning = false;
+                    document.getElementById('spinBtn').disabled = false;
+                    const selectedIndex = getSelectedIndex();
+                    if (selectedIndex !== -1 && selectedIndex < notes.length) {
+                        const note = notes[selectedIndex];
+                        document.getElementById('wheelInfo').innerHTML =
+                            `🎉 选中：<strong>${escapeHtml(note.title)}</strong>  👆 点击查看`;
+                        const infoEl = document.getElementById('wheelInfo');
+                        infoEl.style.cursor = 'pointer';
+                        infoEl.onclick = () => openDetail(note.id);
+                        setTimeout(() => openDetail(note.id), 400);
+                    } else {
+                        document.getElementById('wheelInfo').innerHTML = '💡 点击「抽」随机选一篇收藏';
+                    }
+                }
+            }
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function getSelectedIndex() {
+            const notes = getWheelNotes();
+            if (notes.length === 0) return -1;
+            const pointerAngle = -Math.PI / 2;
+            let raw = (pointerAngle - currentRotation) % (2 * Math.PI);
+            if (raw < 0) raw += 2 * Math.PI;
+            const idx = Math.floor(raw / (2 * Math.PI / notes.length));
